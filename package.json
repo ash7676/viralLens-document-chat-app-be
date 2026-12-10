@@ -1,0 +1,33 @@
+{
+  "name": "virallens-document-chat-app-be",
+  "version": "1.0.0",
+  "description": "an app where anyone can sign up, upload their own documents and chat with them. Built from scratch, using retrieval-augmented generation (RAG).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ash7676/viralLens-document-chat-app-be.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ash7676/viralLens-document-chat-app-be/issues"
+  },
+  "homepage": "https://github.com/ash7676/viralLens-document-chat-app-be#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
