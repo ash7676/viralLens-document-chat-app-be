@@ -2,12 +2,12 @@ import { prisma } from "../lib/prisma.js";
 // @ts-expect-error bcrypt typings are not installed in this project.
 import bcrypt from "bcrypt";
 
-interface SignUpInput {
+interface AuthCredentials {
   email: string;
   password: string;
 }
 
-export const signUpUser = async ({ email, password }: SignUpInput) => {
+export const signUpUser = async ({ email, password }: AuthCredentials) => {
   const existingUser = await prisma.user.findUnique({
     where: { email },
   });
@@ -27,4 +27,26 @@ export const signUpUser = async ({ email, password }: SignUpInput) => {
     },
   });
   return user;
+};
+
+export const signInUser = async ({ email, password }: AuthCredentials) => {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      email: true,
+      passwordHash: true,
+      createdAt: true,
+    },
+  });
+
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    createdAt: user.createdAt,
+  };
 };

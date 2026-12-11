@@ -1,6 +1,22 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { signUpUser } from "../services/auth.service.js";
+import { signInUser, signUpUser } from "../services/auth.service.js";
+
+const setAuthCookie = (res: Response, userId: string) => {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
+  const token = jwt.sign({ userId }, jwtSecret, { expiresIn: "1h" });
+  res.cookie("accessToken", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 1000,
+    path: "/",
+  });
+};
 
 export const signUp = async (
   req: Request,
@@ -22,21 +38,7 @@ export const signUp = async (
     }
 
     const user = await signUpUser({ email: email.trim(), password });
-
-    //GENERATE TOKEN
-    const jwtSecret = process.env.JWT_SECRET;
-    if (!jwtSecret) throw new Error("JWT SECRET is not configured");
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
-      expiresIn: "1h",
-    });
-
-    res.cookie("accessToken", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 1000,
-      path: "/",
-    });
+    setAuthCookie(res, user.id);
 
     return res.status(201).json({
       status: "success",
@@ -50,6 +52,44 @@ export const signUp = async (
       });
     }
 
+    return next(error);
+  }
+};
+
+export const signIn = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { email, password } = req.body ?? {};
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "Email and password are missing",
+      });
+    }
+
+    const user = await signInUser({ email: email.trim(), password });
+    if (!user) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid email or password",
+      });
+    }
+
+    setAuthCookie(res, user.id);
+
+    return res.status(200).json({
+      status: "success",
+      data: user,
+    });
+  } catch (error) {
     return next(error);
   }
 };

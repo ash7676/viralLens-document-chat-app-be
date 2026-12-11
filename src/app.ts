@@ -1,7 +1,9 @@
 import express, { type ErrorRequestHandler } from "express";
+import requestLogger from "./middleware/requestLogger.js";
 import authRoutes from "./routes/auth.routes.js";
 const app = express();
 
+app.use(requestLogger);
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
