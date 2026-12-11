@@ -1,6 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { signInUser, signUpUser } from "../services/auth.service.js";
+import type { AuthenticatedRequest } from "../middleware/authenticate.js";
+import {
+  getUserById,
+  signInUser,
+  signUpUser,
+} from "../services/auth.service.js";
 
 const setAuthCookie = (res: Response, userId: string) => {
   const jwtSecret = process.env.JWT_SECRET;
@@ -84,6 +89,36 @@ export const signIn = async (
     }
 
     setAuthCookie(res, user.id);
+
+    return res.status(200).json({
+      status: "success",
+      data: user,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const me = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({
+        status: "error",
+        message: "Authentication is required",
+      });
+    }
+
+    const user = await getUserById(req.userId);
+    if (!user) {
+      return res.status(404).json({
+        status: "error",
+        message: "User not found",
+      });
+    }
 
     return res.status(200).json({
       status: "success",
