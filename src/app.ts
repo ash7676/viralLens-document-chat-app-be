@@ -2,9 +2,11 @@ import express, { type ErrorRequestHandler } from "express";
 import requestLogger from "./middleware/requestLogger.js";
 import authRoutes from "./routes/auth.routes.js";
 const app = express();
+import cookieParser from "cookie-parser";
 
 app.use(requestLogger);
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/health", (_req, res) => {
   res.status(200).json({
