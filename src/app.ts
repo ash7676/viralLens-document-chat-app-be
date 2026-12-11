@@ -1,5 +1,5 @@
-import { prisma } from './lib/prisma.js';
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
+import authRoutes from "./routes/auth.routes.js";
 const app = express();
 
 app.use(express.json());
@@ -10,5 +10,40 @@ app.get("/health", (_req, res) => {
     message: "ViralLens backend is running",
   });
 });
+
+app.use("/auth", authRoutes);
+
+const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const status =
+    typeof error === "object" && error !== null
+      ? ("statusCode" in error ? error.statusCode : undefined) ??
+        ("status" in error ? error.status : undefined)
+      : undefined;
+  const statusCode =
+    typeof status === "number" &&
+    Number.isInteger(status) &&
+    status >= 400 &&
+    status < 600
+      ? status
+      : 500;
+
+  if (statusCode >= 500) {
+    console.error(error);
+  }
+
+  res.status(statusCode).json({
+    status: "error",
+    message:
+      statusCode < 500 && error instanceof Error
+        ? error.message
+        : "Internal server error",
+  });
+};
+
+app.use(errorHandler);
 
 export default app;
