@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { signUpUser } from "../services/auth.service.js";
-import { REFUSED } from "dns";
 
 export const signUp = async (
   req: Request,
@@ -25,10 +24,12 @@ export const signUp = async (
     const user = await signUpUser({ email: email.trim(), password });
 
     //GENERATE TOKEN
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) throw new Error("JWT SECRET is not configured");
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
       expiresIn: "1h",
     });
-    
+
     res.cookie("accessToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
