@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from "express";
 import requestLogger from "./middleware/requestLogger.js";
 import authRoutes from "./routes/auth.routes.js";
+import documentRoutes from "./routes/document.routes.js"
 const app = express();
 import cookieParser from "cookie-parser";
 
@@ -16,7 +17,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRoutes);
-
+app.use("/documents",documentRoutes)
 const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
     return next(error);
