@@ -1,6 +1,6 @@
 generator client  {
- provider ="prisma/client"
- output="..src/generated/prisma"
+ provider ="prisma-client"
+ output="../src/generated/prisma"
 }
 datasource db{
     provider ="postgresql"
@@ -26,7 +26,7 @@ enum MessageRole {
 model User{
     id  String   @id    @default(cuid())
     email    String @unique
-    passowrdHash     String
+    passwordHash     String
     createdAt DateTime @default(now())  @db.Timestamptz(6)
     updatedAt DateTime @updatedAt @db.Timestamptz(6)
     documents Document[]
@@ -76,7 +76,6 @@ model DocumentChunk {
 
   chunkIndex Int
   content    String @db.Text
-
   pageNumber Int?
   charStart  Int?
   charEnd    Int?
