@@ -68,6 +68,10 @@ export const processDocument = async (versionId: string) => {
       WHERE id = ${chunk.id}
     `;
     }
+    await prisma.documentVersion.update({
+      where: { id: versionId },
+      data: { status: "READY" },
+    });
   } catch (error) {
     await prisma.documentVersion.update({
       where: { id: versionId },

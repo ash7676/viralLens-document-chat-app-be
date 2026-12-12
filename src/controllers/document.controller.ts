@@ -1,3 +1,4 @@
+import { processDocument } from "./../services/document-processing.service.js";
 import type { Request, Response, NextFunction } from "express";
 import { documentUpload } from "../services/document.service.js";
 import { AuthenticatedRequest } from "../middleware/authenticate.js";
@@ -26,19 +27,18 @@ export const createDocument = async (
       userId: req.userId,
       file: req.file,
     });
+    await processDocument(newDocument.versions[0].id);
 
-    return res
-      .status(201)
-      .json({
-        status: "success",
-        data: {
-          ...newDocument,
-          versions: newDocument.versions.map((version) => ({
-            ...version,
-            sizeBytes: version.sizeBytes.toString(),
-          })),
-        },
-      });
+    return res.status(201).json({
+      status: "success",
+      data: {
+        ...newDocument,
+        versions: newDocument.versions.map((version) => ({
+          ...version,
+          sizeBytes: version.sizeBytes.toString(),
+        })),
+      },
+    });
   } catch (error) {
     next(error);
   }
