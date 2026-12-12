@@ -1,14 +1,23 @@
 import { prisma } from "../lib/prisma.js";
 
+interface RetrievedChunks {
+  id: string;
+  content: string;
+  pageNumber: number;
+  versionId: string;
+  documentId: string;
+  documentTitle: string;
+  distance: number;
+}
 export const retrieveRelevantChunks = async (
   userId: string,
   documentId: string,
   queryEmbedding: number[],
-) => {
+): Promise<RetrievedChunks[]> => {
   //vector similarity with the embedded chunks in postgres using pgvector
   //on success, receive the similar chunks,
   //feed the received chunks to llm and get a proper answer
-  const chunks = await prisma.$queryRaw`
+  const chunks:RetrievedChunks[] = await prisma.$queryRaw`
         SELECT
             dc.id,
             dc.content,
