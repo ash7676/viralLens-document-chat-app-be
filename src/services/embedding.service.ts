@@ -16,7 +16,10 @@ interface VoyageEmbeddingResponse {
   }[];
 }
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export const generateEmbeddings = async (texts: string[]) => {
+export const generateEmbeddings = async (
+  texts: string[],
+  inputType: "document" | "query" = "document",
+) => {
   const batchSize = 6;
   const embeddings: number[][] = [];
 
@@ -34,7 +37,7 @@ export const generateEmbeddings = async (texts: string[]) => {
       body: JSON.stringify({
         input: batch,
         model: VOYAGE_MODEL,
-        input_type: "document",
+        input_type: inputType,
       }),
       signal: AbortSignal.timeout(60_000),
     });
