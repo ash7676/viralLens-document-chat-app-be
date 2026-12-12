@@ -128,3 +128,17 @@ export const me = async (
     return next(error);
   }
 };
+
+export const signOut = (_req: Request, res: Response) => {
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    status: "success",
+    data: null,
+  });
+};
