@@ -23,7 +23,7 @@ export const processDocument = async (versionId: string) => {
 
     //DOWNLOAD THE DOCUMENT FROM SUPABASE USING THE STORAGE KEY
     const { data, error } = await supabase.storage
-      .from("document")
+      .from("documents")
       .download(version.storageKey);
     if (error || !data) {
       throw new Error(`PDF DOWNLOAD FAILED: ${error?.message}`);
@@ -35,6 +35,12 @@ export const processDocument = async (versionId: string) => {
     const pages = await extractPdfContent(buffer);
     const chunks = pages.flatMap((page) =>
       chunkPageText(page.text, page.pageNumber),
+    );
+
+    console.log("Total chunks:", chunks.length);
+    console.log(
+      "Total characters:",
+      chunks.reduce((total, chunk) => total + chunk.content.length, 0),
     );
 
     //generate embeddings for each chunk content of the document version

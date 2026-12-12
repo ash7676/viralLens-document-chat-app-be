@@ -1,8 +1,23 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { createRequire } from "node:module";
+import { dirname, sep } from "node:path";
+
+const require = createRequire(import.meta.url);
+
+const getResourceDirectory = (packagePath: string) =>
+  `${dirname(require.resolve(packagePath))}${sep}`;
 
 export const extractPdfContent = async (buffer: Buffer) => {
   const pdf = await getDocument({
     data: new Uint8Array(buffer),
+    cMapUrl: getResourceDirectory(
+      "pdfjs-dist/cmaps/Adobe-Japan1-UCS2.bcmap",
+    ),
+    cMapPacked: true,
+    standardFontDataUrl: getResourceDirectory(
+      "pdfjs-dist/standard_fonts/FoxitFixed.pfb",
+    ),
+    wasmUrl: getResourceDirectory("pdfjs-dist/wasm/qcms_bg.wasm"),
   }).promise;
 
   const pages: {
