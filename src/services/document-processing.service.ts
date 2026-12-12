@@ -5,12 +5,12 @@ import { chunkPageText } from "./chunking.service.js";
 import { generateEmbeddings } from "./embedding.service.js";
 
 export const processDocument = async (versionId: string) => {
-  await prisma.documentVersion.update({
-    where: { id: versionId },
-    data: { status: "PROCESSING" },
-  });
-
   try {
+    await prisma.documentVersion.update({
+      where: { id: versionId },
+      data: { status: "PROCESSING" },
+    });
+
     const version = await prisma.documentVersion.findUnique({
       where: {
         id: versionId,

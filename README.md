@@ -154,7 +154,16 @@ Content-Type: multipart/form-data
 file: <PDF file>
 ```
 
-The multipart form field must be named `file`. Uploads are limited to one PDF file of up to 10 MiB. The PDF is processed before the response is sent; the response includes the created document and its updated version status.
+The multipart form field must be named `file`. Uploads are limited to one PDF file of up to 10 MiB. The PDF is stored first, and processing runs asynchronously so large files do not keep the upload request open. The response is `202 Accepted` and includes the created document with its initial version status.
+
+### Check document processing status
+
+```http
+GET /documents/:documentId/status
+Cookie: accessToken=<token>
+```
+
+Returns the current version's processing status (`PENDING`, `PROCESSING`, `READY`, or `FAILED`). The document must belong to the authenticated user. Poll this endpoint until processing reaches `READY` or `FAILED` before asking questions.
 
 ### Ask a question about a document
 
@@ -224,7 +233,7 @@ The cookie file contains an authentication token; keep it private and remove it 
 1. The backend validates the uploaded file and stores it in the `documents` bucket.
 2. PDF.js extracts page text. The chunker splits text into chunks of up to 3,000 characters, with a 500-character overlap.
 3. Voyage AI generates 1024-dimensional embeddings for each chunk.
-4. Chunks, page numbers, and character offsets are stored in PostgreSQL; embeddings are stored using pgvector.
+4. Chunks, page numbers, and character offsets are stored in PostgreSQL; embeddings are stored using pgvector. Processing status is updated asynchronously and can be checked through the document status endpoint.
 5. For a question, the backend generates a query embedding and compares it with chunks belonging to the user's specified document and its current version with `READY` status.
 6. Gemini receives the retrieved text as untrusted context and is instructed to answer only from that context and cite its sources.
 
@@ -273,4 +282,4 @@ The interface supports sign-up, sign-in, PDF upload, document-scoped questions, 
 - Run `npm run build` and `npm run lint` from `frontend/` to verify the Next.js app.
 - `npm test` is currently a placeholder; an automated test suite has not been configured.
 - The server port is currently fixed at `3000`.
-- Document uploads and processing run synchronously in the upload request, so response time depends on PDF size and external API latency.
+- PDF processing runs in the backend process after the upload response; if the server restarts during processing, the upload may need to be retried.
