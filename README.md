@@ -136,6 +136,14 @@ GET /auth/me
 Cookie: accessToken=<token>
 ```
 
+### Sign out
+
+```http
+POST /auth/signout
+```
+
+Clears the `accessToken` cookie.
+
 ### Upload a PDF
 
 ```http
@@ -223,6 +231,8 @@ The cookie file contains an authentication token; keep it private and remove it 
 ## Project layout
 
 ```text
+frontend/
+  src/app/           Next.js document chat interface
 src/
   controllers/       HTTP request handlers
   lib/               Prisma, Supabase, and Gemini clients
@@ -234,9 +244,33 @@ prisma/
   schema.prisma      Prisma data model
 ```
 
+## Frontend
+
+The Next.js app is in `frontend/` and proxies browser API requests through Next.js to the backend. This keeps browser requests same-origin so the backend's HTTP-only authentication cookie can be used without configuring browser CORS.
+
+Start the backend from the repository root:
+
+```bash
+npm run dev
+```
+
+In another terminal, configure and start the frontend:
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+The frontend runs at `http://localhost:3001`. `BACKEND_API_URL` in `frontend/.env.local` should point to the backend base URL; it defaults to `http://localhost:3000`.
+
+The interface supports sign-up, sign-in, PDF upload, document-scoped questions, cited answers, and sign-out. Since the backend does not currently have a document-list endpoint, the frontend remembers uploaded document IDs and titles in browser local storage for each signed-in user. Chat history is kept in the current page session.
+
 ## Development notes
 
 - `npm run build` runs the TypeScript compiler.
+- Run `npm run build` and `npm run lint` from `frontend/` to verify the Next.js app.
 - `npm test` is currently a placeholder; an automated test suite has not been configured.
 - The server port is currently fixed at `3000`.
 - Document uploads and processing run synchronously in the upload request, so response time depends on PDF size and external API latency.
