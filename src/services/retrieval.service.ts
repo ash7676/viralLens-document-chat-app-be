@@ -2,6 +2,7 @@ import { prisma } from "../lib/prisma.js";
 
 export const retrieveRelevantChunks = async (
   userId: string,
+  documentId: string,
   queryEmbedding: number[],
 ) => {
   //vector similarity with the embedded chunks in postgres using pgvector
@@ -23,12 +24,12 @@ export const retrieveRelevantChunks = async (
             ON d.id=dv."documentId"
         WHERE
             d."userId" =${userId}
+            AND d.id =${documentId}
             AND dv."isCurrent"=true
             AND dv."status"='READY'
             AND dc.embedding IS NOT NULL
         ORDER BY distance ASC
         LIMIT 5
     `;
-    console.log("chunks--",chunks)
-    return chunks;
+  return chunks;
 };
